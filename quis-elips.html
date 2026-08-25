@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif Irisan Kerucut: Elips (Part 1 - 7)</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            padding: 32px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        h1, h2, h3 {
+            color: var(--text);
+            margin-bottom: 16px;
+        }
+
+        p {
+            color: var(--muted);
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-outline:hover {
+            background-color: #f1f5f9;
+        }
+
+        /* Header Quiz */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .badge {
+            background: #eeefce;
+            color: #854d0e;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background-color: var(--border);
+            border-radius: 4px;
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            padding: 14px 18px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background-color: white;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary);
+            background-color: #f8fafc;
+        }
+
+        .option-btn.selected {
+            border-color: var(--primary);
+            background-color: #eef2ff;
+            font-weight: 600;
+        }
+
+        .option-prefix {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .option-btn.selected .option-prefix {
+            background: var(--primary);
+            color: white;
+        }
+
+        .quiz-footer {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Result Screen */
+        .score-card {
+            text-align: center;
+            padding: 24px;
+            background: #f8fafc;
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+
+        .score-num {
+            font-size: 48px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .review-section {
+            margin-top: 32px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+
+        .review-item {
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .review-item.correct { border-left: 4px solid var(--success); }
+        .review-item.incorrect { border-left: 4px solid var(--danger); }
+
+        .explanation {
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 8px;
+            font-size: 14px;
+        }
+
+        sub, sup { font-size: 75%; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- SCREEN 1: LOGIN -->
+    <div id="login-screen" class="screen active">
+        <h1>Kuis Irisan Kerucut: Elips</h1>
+        <p>Materi Pembelajaran Part 1 - 7: Konsep dasar, pembuktian matematis, penentuan unsur geometri, konversi bentuk persamaan, hingga menyusun persamaan elips.</p>
+        
+        <form id="login-form">
+            <div class="form-group">
+                <label for="username">Nama Lengkap</label>
+                <input type="text" id="username" placeholder="Masukkan nama Anda..." required>
+            </div>
+            <div class="form-group">
+                <label for="userclass">Kelas / NIS</label>
+                <input type="text" id="userclass" placeholder="Contoh: XI-MIPA 1 / 1234" required>
+            </div>
+            <button type="submit" class="btn" style="width: 100%;">Mulai Kuis Paket Acak</button>
+        </form>
+    </div>
+
+    <!-- SCREEN 2: QUIZ -->
+    <div id="quiz-screen" class="screen">
+        <div class="quiz-header">
+            <div>
+                <span id="display-user" style="font-weight: 600;">-</span>
+                <span id="package-id" class="badge">Paket #0000</span>
+            </div>
+            <div id="question-count" style="font-weight: 600; color: var(--primary);">Soal 1 / 15</div>
+        </div>
+
+        <div class="progress-bar-container">
+            <div id="progress-bar" class="progress-bar"></div>
+        </div>
+
+        <div id="question-text" class="question-text">Teks Pertanyaan...</div>
+
+        <div id="options-container" class="options-container">
+            <!-- Options dynamically rendered -->
+        </div>
+
+        <div class="quiz-footer">
+            <button id="prev-btn" class="btn btn-outline" onclick="prevQuestion()" disabled>Sebelumnya</button>
+            <button id="next-btn" class="btn" onclick="nextQuestion()">Selanjutnya</button>
+        </div>
+    </div>
+
+    <!-- SCREEN 3: RESULT -->
+    <div id="result-screen" class="screen">
+        <h2>Hasil Kuis Anda</h2>
+        <p id="result-user-info">Nama: - | Paket: -</p>
+
+        <div class="score-card">
+            <div class="score-num" id="score-percentage">0%</div>
+            <p id="score-details">Anda menjawab 0 dari 15 soal dengan benar.</p>
+        </div>
+
+        <h3>Pembahasan & Evaluasi Soal</h3>
+        <div id="review-container" class="review-section">
+            <!-- Review items dynamically generated -->
+        </div>
+
+        <button class="btn" onclick="restartQuiz()" style="width: 100%; margin-top: 20px;">Coba Paket Baru</button>
+    </div>
+</div>
+
+<script>
+// BANK SOAL LENGKAP (PART 1 - 7)
+const QUESTION_BANK = [
+    // Part 1 & 4: Konsep Dasar & Pembuktian
+    {
+        q: "Nilai eksentrisitas (e) dari sebuah kurva elips selalu berada pada rentang...",
+        options: ["e = 0", "0 < e < 1", "e = 1", "e > 1", "e < 0"],
+        answer: 1,
+        explain: "Eksentrisitas elips bernilai antara 0 dan 1 (0 < e < 1). Jika e = 0 bentuknya lingkaran, dan jika e = 1 bentuknya parabola."
+    },
+    {
+        q: "Jika titik T(x,y) terletak pada elips berpusat di (0,0) dengan fokus F<sub>1</sub> dan F<sub>2</sub>, maka berlaku definisi geometri dasar elips yaitu...",
+        options: ["TF<sub>1</sub> - TF<sub>2</sub> = 2a", "TF<sub>1</sub> + TF<sub>2</sub> = 2a", "TF<sub>1</sub> · TF<sub>2</sub> = a<sup>2</sup>", "TF<sub>1</sub> / TF<sub>2</sub> = e", "TF<sub>1</sub> + TF<sub>2</sub> = 2c"],
+        answer: 1,
+        explain: "Definisi elips menyatakan bahwa jumlah jarak sebarang titik pada elips terhadap kedua titik fokusnya bernilai konstan sebesar panjang sumbu mayor (2a)."
+    },
+    {
+        q: "Pada elips horizontal dengan pusat (0,0), persamaan garis direktriksnya adalah...",
+        options: ["x = ± a<sup>2</sup>/c", "y = ± b<sup>2</sup>/c", "x = ± c<sup>2</sup>/a", "y = ± a<sup>2</sup>/c", "x = ± b<sup>2</sup>/a"],
+        answer: 0,
+        explain: "Untuk elips horizontal pusat (0,0), direktriks berbentuk garis tegak sejajar sumbu minor dengan persamaan x = ± a<sup>2</sup>/c."
+    },
+    {
+        q: "Dalam pembuktian garis direktriks elips horizontal, bentuk selisih kuadrat jarak (TF<sub>1</sub><sup>2</sup> - TF<sub>2</sub><sup>2</sup> = 4cx) disederhanakan menggunakan identitas jumlah jarak (TF<sub>1</sub> + TF<sub>2</sub> = 2a) menjadi...",
+        options: ["TF<sub>1</sub> - TF<sub>2</sub> = 2cx/a", "TF<sub>1</sub> - TF<sub>2</sub> = cx/2a", "TF<sub>1</sub> - TF<sub>2</sub> = 4a/cx", "TF<sub>1</sub> - TF<sub>2</sub> = a/cx", "TF<sub>1</sub> - TF<sub>2</sub> = c/ax"],
+        answer: 0,
+        explain: "(TF<sub>1</sub> - TF<sub>2</sub>)(TF<sub>1</sub> + TF<sub>2</sub>) = 4cx → (TF<sub>1</sub> - TF<sub>2</sub>)(2a) = 4cx → TF<sub>1</sub> - TF<sub>2</sub> = 2cx/a."
+    },
+    {
+        q: "Pada elips vertikal yang berpusat di (α, β), persamaan garis direktriksnya adalah...",
+        options: ["x = α ± a<sup>2</sup>/c", "y = β ± b<sup>2</sup>/c", "y = α ± b<sup>2</sup>/c", "x = β ± a<sup>2</sup>/c", "y = β ± c<sup>2</sup>/b"],
+        answer: 1,
+        explain: "Untuk elips vertikal, garis direktriks berbentuk horizontal sejajar sumbu minor dengan persamaan y = β ± b<sup>2</sup>/c."
+    },
+
+    // Part 5: Unsur-unsur Elips Pusat (0,0) & (α,β)
+    {
+        q: "Diberikan persamaan elips x<sup>2</sup>/9 + y<sup>2</sup>/16 = 1. Koordinat titik fokus elips tersebut adalah...",
+        options: ["(0, √7) dan (0, -√7)", "(√7, 0) dan (-√7, 0)", "(0, 5) dan (0, -5)", "(5, 0) dan (-5, 0)", "(0, 7) dan (0, -7)"],
+        answer: 0,
+        explain: "a<sup>2</sup>=9 (a=3), b<sup>2</sup>=16 (b=4). Karena a < b, ini elips vertikal. c = √(b<sup>2</sup> - a<sup>2</sup>) = √(16 - 9) = √7. Fokus di (0, ±c) = (0, ±√7)."
+    },
+    {
+        q: "Panjang latus rektum dari elips x<sup>2</sup>/9 + y<sup>2</sup>/16 = 1 adalah...",
+        options: ["9/2", "9/4", "8/3", "16/3", "4/9"],
+        answer: 0,
+        explain: "Karena elips vertikal (a=3, b=4), panjang latus rektum = |2a<sup>2</sup>/b| = 2(9)/4 = 18/4 = 9/2."
+    },
+    {
+        q: "Diberikan persamaan elips (x-1)<sup>2</sup>/169 + (y+2)<sup>2</sup>/25 = 1. Koordinat titik pusat dari elips ini adalah...",
+        options: ["(-1, 2)", "(1, -2)", "(169, 25)", "(13, 5)", "(-13, -5)"],
+        answer: 1,
+        explain: "Bentuk baku (x-α)<sup>2</sup>/a<sup>2</sup> + (y-β)<sup>2</sup>/b<sup>2</sup> = 1. Berarti α = 1 dan β = -2. Pusat P(1, -2)."
+    },
+    {
+        q: "Dari elips (x-1)<sup>2</sup>/169 + (y+2)<sup>2</sup>/25 = 1, koordinat titik-titik fokusnya adalah...",
+        options: ["(13, -2) dan (-11, -2)", "(1, 10) dan (1, -14)", "(14, -2) dan (-12, -2)", "(1, 3) dan (1, -7)", "(12, -2) dan (-12, -2)"],
+        answer: 0,
+        explain: "a<sup>2</sup>=169 (a=13), b<sup>2</sup>=25 (b=5). Elips horizontal, c = √(169-25) = 12. Fokus = (α ± c, β) = (1±12, -2) → (13, -2) dan (-11, -2)."
+    },
+    {
+        q: "Panjang sumbu mayor dari elips (x-1)<sup>2</sup>/169 + (y+2)<sup>2</sup>/25 = 1 adalah...",
+        options: ["26", "10", "13", "5", "24"],
+        answer: 0,
+        explain: "Karena elips horizontal (a > b), sumbu mayor = 2a = 2(13) = 26."
+    },
+    {
+        q: "Panjang latus rektum dari elips (x-1)<sup>2</sup>/169 + (y+2)<sup>2</sup>/25 = 1 adalah...",
+        options: ["50/13", "25/13", "169/5", "13/50", "26/5"],
+        answer: 0,
+        explain: "Untuk elips horizontal, panjang latus rektum = |2b<sup>2</sup>/a| = 2(25)/13 = 50/13."
+    },
+
+    // Part 6: Konversi Bentuk Umum ke Kanonis & Unsur Geometri
+    {
+        q: "Bentuk kanonis (baku) dari persamaan umum 3x<sup>2</sup> + y<sup>2</sup> - 12x + 6y + 9 = 0 adalah...",
+        options: [
+            "(x-2)<sup>2</sup>/4 + (y+3)<sup>2</sup>/12 = 1",
+            "(x+2)<sup>2</sup>/4 + (y-3)<sup>2</sup>/12 = 1",
+            "(x-2)<sup>2</sup>/12 + (y+3)<sup>2</sup>/4 = 1",
+            "(x-4)<sup>2</sup>/3 + (y+6)<sup>2</sup>/9 = 1",
+            "(x-2)<sup>2</sup>/3 + (y+3)<sup>2</sup>/1 = 1"
+        ],
+        answer: 0,
+        explain: "3(x<sup>2</sup>-4x+4) + (y<sup>2</sup>+6y+9) - 12 - 9 + 9 = 0 → 3(x-2)<sup>2</sup> + (y+3)<sup>2</sup> = 12. Bagi 12 → (x-2)<sup>2</sup>/4 + (y+3)<sup>2</sup>/12 = 1."
+    },
+    {
+        q: "Berdasarkan persamaan 3x<sup>2</sup> + y<sup>2</sup> - 12x + 6y + 9 = 0, bentuk orientasi elips tersebut adalah...",
+        options: ["Elips vertikal", "Elips horizontal", "Lingkaran sempurna", "Parabola tegak", "Hiperbola"],
+        answer: 0,
+        explain: "Bentuk kanonis: (x-2)<sup>2</sup>/4 + (y+3)<sup>2</sup>/12 = 1. Karena a<sup>2</sup>=4 dan b<sup>2</sup>=12 (a < b), maka elips berbentuk vertikal."
+    },
+    {
+        q: "Koordinat pusat dari elips dengan persamaan 3x<sup>2</sup> + y<sup>2</sup> - 12x + 6y + 9 = 0 adalah...",
+        options: ["(2, -3)", "(-2, 3)", "(4, -6)", "(-4, 6)", "(3, 1)"],
+        answer: 0,
+        explain: "Dari bentuk baku (x-2)<sup>2</sup>/4 + (y+3)<sup>2</sup>/12 = 1, diperoleh α = 2 dan β = -3. Pusat P(2, -3)."
+    },
+    {
+        q: "Panjang sumbu mayor dari elips 3x<sup>2</sup> + y<sup>2</sup> - 12x + 6y + 9 = 0 adalah...",
+        options: ["4√3", "4", "2√3", "2", "8"],
+        answer: 0,
+        explain: "Karena elips vertikal dengan b<sup>2</sup>=12 (b=2√3), panjang sumbu mayor = 2b = 2(2√3) = 4√3."
+    },
+    {
+        q: "Panjang latus rektum dari elips 3x<sup>2</sup> + y<sup>2</sup> - 12x + 6y + 9 = 0 adalah...",
+        options: ["4/3 √3", "2/3 √3", "4 √3", "8/3", "3/4 √3"],
+        answer: 0,
+        explain: "Panjang latus rektum elips vertikal = |2a<sup>2</sup>/b| = 2(4)/(2√3) = 4/√3 = 4/3 √3."
+    },
+
+    // Part 7: Menyusun Persamaan Elips
+    {
+        q: "Persamaan elips yang berfokus di titik (-3,0) dan (3,0) dengan panjang sumbu minor 4 adalah...",
+        options: [
+            "x<sup>2</sup>/13 + y<sup>2</sup>/4 = 1",
+            "x<sup>2</sup>/9 + y<sup>2</sup>/4 = 1",
+            "x<sup>2</sup>/4 + y<sup>2</sup>/13 = 1",
+            "x<sup>2</sup>/16 + y<sup>2</sup>/9 = 1",
+            "x<sup>2</sup>/25 + y<sup>2</sup>/4 = 1"
+        ],
+        answer: 0,
+        explain: "Fokus (-3,0) & (3,0) → Pusat (0,0), elips horizontal, c=3. Sumbu minor 2b=4 → b=2. Pada elips horizontal a<sup>2</sup> = b<sup>2</sup>+c<sup>2</sup> = 4+9 = 13. Persamaan: x<sup>2</sup>/13 + y<sup>2</sup>/4 = 1."
+    },
+    {
+        q: "Persamaan elips yang berpusat di (4,-1), salah satu fokusnya di (1,-1), dan melalui titik (8,0) adalah...",
+        options: [
+            "(x-4)<sup>2</sup>/18 + (y+1)<sup>2</sup>/9 = 1",
+            "(x-4)<sup>2</sup>/9 + (y+1)<sup>2</sup>/18 = 1",
+            "(x+4)<sup>2</sup>/18 + (y-1)<sup>2</sup>/9 = 1",
+            "(x-4)<sup>2</sup>/25 + (y+1)<sup>2</sup>/16 = 1",
+            "(x-1)<sup>2</sup>/18 + (y+4)<sup>2</sup>/9 = 1"
+        ],
+        answer: 0,
+        explain: "Pusat (4,-1), fokus (1,-1) → c = 3 (horizontal). a<sup>2</sup> = b<sup>2</sup>+9. Substitusi titik (8,0) ke (x-4)<sup>2</sup>/(b<sup>2</sup>+9) + (y+1)<sup>2</sup>/b<sup>2</sup> = 1 menghasilkan b<sup>2</sup>=9 dan a<sup>2</sup>=18. Persamaan: (x-4)<sup>2</sup>/18 + (y+1)<sup>2</sup>/9 = 1."
+    },
+    {
+        q: "Sebuah elips memiliki sumbu mayor yang berimpit dengan sumbu-X (panjang 10), sumbu minor panjangnya 6, dan menyinggung sumbu-Y di sebelah kanan. Persamaan elips tersebut adalah...",
+        options: [
+            "(x-5)<sup>2</sup>/25 + y<sup>2</sup>/9 = 1",
+            "(x+5)<sup>2</sup>/25 + y<sup>2</sup>/9 = 1",
+            "x<sup>2</sup>/25 + (y-5)<sup>2</sup>/9 = 1",
+            "(x-3)<sup>2</sup>/25 + y<sup>2</sup>/9 = 1",
+            "(x-5)<sup>2</sup>/9 + y<sup>2</sup>/25 = 1"
+        ],
+        answer: 0,
+        explain: "Sumbu mayor 2a=10 → a=5. Sumbu minor 2b=6 → b=3. Menyinggung sumbu-Y di sebelah kanan → α = a = 5 dan β = 0. Pusat (5,0). Persamaan: (x-5)<sup>2</sup>/25 + y<sup>2</sup>/9 = 1."
+    },
+    {
+        q: "Jika elips pada soal sebelumnya menyinggung sumbu-Y di sebelah kiri, maka persamaannya menjadi...",
+        options: [
+            "(x+5)<sup>2</sup>/25 + y<sup>2</sup>/9 = 1",
+            "(x-5)<sup>2</sup>/25 + y<sup>2</sup>/9 = 1",
+            "(x+3)<sup>2</sup>/25 + y<sup>2</sup>/9 = 1",
+            "x<sup>2</sup>/25 + (y+5)<sup>2</sup>/9 = 1",
+            "(x+5)<sup>2</sup>/9 + y<sup>2</sup>/25 = 1"
+        ],
+        answer: 0,
+        explain: "Menyinggung sumbu-Y di sebelah kiri → α = -a = -5 dan β = 0. Pusat (-5,0). Persamaan: (x+5)<sup>2</sup>/25 + y<sup>2</sup>/9 = 1."
+    },
+    {
+        q: "Persamaan elips berpusat di (0,0) dengan puncak di (0,5) dan (0,-5) serta panjang latus rektum 8/5 adalah...",
+        options: [
+            "x<sup>2</sup>/4 + y<sup>2</sup>/25 = 1",
+            "x<sup>2</sup>/25 + y<sup>2</sup>/4 = 1",
+            "x<sup>2</sup>/16 + y<sup>2</sup>/25 = 1",
+            "x<sup>2</sup>/2 + y<sup>2</sup>/5 = 1",
+            "x<sup>2</sup>/8 + y<sup>2</sup>/25 = 1"
+        ],
+        answer: 0,
+        explain: "Puncak (0,±5) → b=5 (elips vertikal). Panjang latus rektum = 2a<sup>2</sup>/b = 8/5 → 2a<sup>2</sup>/5 = 8/5 → a<sup>2</sup>=4. Persamaan: x<sup>2</sup>/4 + y<sup>2</sup>/25 = 1."
+    },
+    {
+        q: "Koordinat titik puncak sumbu minor dari elips x<sup>2</sup>/9 + y<sup>2</sup>/16 = 1 adalah...",
+        options: [
+            "(3,0) dan (-3,0)",
+            "(0,4) dan (0,-4)",
+            "(0,3) dan (0,-3)",
+            "(4,0) dan (-4,0)",
+            "(√7,0) dan (-√7,0)"
+        ],
+        answer: 0,
+        explain: "a<sup>2</sup>=9 (a=3) dan b<sup>2</sup>=16 (b=4). Karena a < b (elips vertikal), sumbu minor berada pada sumbu horizontal dengan puncak di (±a, 0) = (3,0) dan (-3,0)."
+    },
+    {
+        q: "Jika titik pusat elips di (1,-2), a = 13, dan c = 12 (elips horizontal), maka persamaan garis direktriksnya adalah...",
+        options: [
+            "x = 181/12 dan x = -157/12",
+            "x = 169/12 dan x = -169/12",
+            "y = 181/12 dan y = -157/12",
+            "x = 13/12 dan x = -11/12",
+            "y = 13/12 dan y = -11/12"
+        ],
+        answer: 0,
+        explain: "Direktriks elips horizontal: x = α ± a<sup>2</sup>/c = 1 ± 169/12. x<sub>1</sub> = 12/12 + 169/12 = 181/12, x<sub>2</sub> = 12/12 - 169/12 = -157/12."
+    },
+    {
+        q: "Persamaan sumbu mayor dari elips 3x<sup>2</sup> + y<sup>2</sup> - 12x + 6y + 9 = 0 adalah...",
+        options: ["x = 2", "y = -3", "x = -2", "y = 3", "x = 0"],
+        answer: 0,
+        explain: "Elips ini berbentuk vertikal dengan pusat (2,-3). Sumbu mayor sejajar dengan sumbu-Y yang melewati absis pusat, sehingga persamaannya x = 2."
+    },
+    {
+        q: "Jarak antara dua titik fokus (2c) pada elips (x-1)<sup>2</sup>/169 + (y+2)<sup>2</sup>/25 = 1 adalah...",
+        options: ["24", "12", "26", "10", "144"],
+        answer: 0,
+        explain: "a=13, b=5. Nilai c = √(169-25) = 12. Jarak antarfokus = 2c = 2(12) = 24."
+    }
+];
+
+// STATE APLIKASI
+let currentUser = { name: "", class: "" };
+let currentPackageId = "";
+let currentQuestions = [];
+let userAnswers = [];
+let currentQuestionIndex = 0;
+
+// HELPER: FISHER-YATES SHUFFLE
+function shuffleArray(array) {
+    let arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+// LOGIN & GENERATE PAKET
+document.getElementById('login-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    currentUser.name = document.getElementById('username').value;
+    currentUser.class = document.getElementById('userclass').value;
+
+    // Generate Package ID unik
+    currentPackageId = 'PKT-' + Math.floor(1000 + Math.random() * 9000);
+
+    // Ambil 15 soal secara acak dari bank soal
+    const shuffledBank = shuffleArray(QUESTION_BANK);
+    const selected15 = shuffledBank.slice(0, 15);
+
+    // Acak pilihan jawaban A-E untuk setiap soal yang terpilih
+    currentQuestions = selected15.map(q => {
+        const originalOptions = q.options.map((opt, idx) => ({ text: opt, isCorrect: idx === q.answer }));
+        const shuffledOptions = shuffleArray(originalOptions);
+        const newCorrectIndex = shuffledOptions.findIndex(o => o.isCorrect);
+
+        return {
+            q: q.q,
+            options: shuffledOptions.map(o => o.text),
+            answer: newCorrectIndex,
+            explain: q.explain
+        };
+    });
+
+    userAnswers = new Array(15).fill(null);
+    currentQuestionIndex = 0;
+
+    // Transition to Quiz Screen
+    document.getElementById('login-screen').classList.remove('active');
+    document.getElementById('quiz-screen').classList.add('active');
+
+    document.getElementById('display-user').innerText = `${currentUser.name} (${currentUser.class})`;
+    document.getElementById('package-id').innerText = currentPackageId;
+
+    renderQuestion();
+});
+
+// RENDER QUESTION
+function renderQuestion() {
+    const q = currentQuestions[currentQuestionIndex];
+    document.getElementById('question-count').innerText = `Soal ${currentQuestionIndex + 1} / 15`;
+    document.getElementById('question-text').innerHTML = q.q;
+
+    // Update Progress Bar
+    const progressPercent = ((currentQuestionIndex + 1) / 15) * 100;
+    document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+    // Render Options
+    const container = document.getElementById('options-container');
+    container.innerHTML = '';
+
+    const prefixes = ['A', 'B', 'C', 'D', 'E'];
+    q.options.forEach((optText, i) => {
+        const btn = document.createElement('button');
+        btn.className = `option-btn ${userAnswers[currentQuestionIndex] === i ? 'selected' : ''}`;
+        btn.onclick = () => selectOption(i);
+        btn.innerHTML = `
+            <div class="option-prefix">${prefixes[i]}</div>
+            <div>${optText}</div>
+        `;
+        container.appendChild(btn);
+    });
+
+    // Update Nav Buttons
+    document.getElementById('prev-btn').disabled = currentQuestionIndex === 0;
+    const nextBtn = document.getElementById('next-btn');
+    if (currentQuestionIndex === 14) {
+        nextBtn.innerText = "Selesai & Kumpulkan";
+        nextBtn.style.backgroundColor = "var(--success)";
+    } else {
+        nextBtn.innerText = "Selanjutnya";
+        nextBtn.style.backgroundColor = "var(--primary)";
+    }
+}
+
+function selectOption(index) {
+    userAnswers[currentQuestionIndex] = index;
+    renderQuestion();
+}
+
+function prevQuestion() {
+    if (currentQuestionIndex > 0) {
+        currentQuestionIndex--;
+        renderQuestion();
+    }
+}
+
+function nextQuestion() {
+    if (currentQuestionIndex < 14) {
+        currentQuestionIndex++;
+        renderQuestion();
+    } else {
+        finishQuiz();
+    }
+}
+
+// FINISH & CALCULATE SCORE
+function finishQuiz() {
+    let score = 0;
+    currentQuestions.forEach((q, i) => {
+        if (userAnswers[i] === q.answer) {
+            score++;
+        }
+    });
+
+    const percentage = Math.round((score / 15) * 100);
+
+    // Render Result
+    document.getElementById('quiz-screen').classList.remove('active');
+    document.getElementById('result-screen').classList.add('active');
+
+    document.getElementById('result-user-info').innerText = `Nama: ${currentUser.name} | Kelas: ${currentUser.class} | Kode Paket: ${currentPackageId}`;
+    document.getElementById('score-percentage').innerText = `${percentage}%`;
+    document.getElementById('score-details').innerText = `Anda menjawab ${score} dari 15 soal dengan benar.`;
+
+    // Render Review & Explanations
+    const reviewContainer = document.getElementById('review-container');
+    reviewContainer.innerHTML = '';
+
+    const prefixes = ['A', 'B', 'C', 'D', 'E'];
+    currentQuestions.forEach((q, i) => {
+        const isCorrect = userAnswers[i] === q.answer;
+        const div = document.createElement('div');
+        div.className = `review-item ${isCorrect ? 'correct' : 'incorrect'}`;
+
+        const userAnsText = userAnswers[i] !== null ? `${prefixes[userAnswers[i]]}. ${q.options[userAnswers[i]]}` : '<i>Tidak Dijawab</i>';
+        const correctAnsText = `${prefixes[q.answer]}. ${q.options[q.answer]}`;
+
+        div.innerHTML = `
+            <div style="font-weight: 600; margin-bottom: 6px;">Soal ${i + 1}: ${q.q}</div>
+            <div style="font-size: 14px; color: ${isCorrect ? 'var(--success)' : 'var(--danger)'};">Jawaban Anda: ${userAnsText}</div>
+            ${!isCorrect ? `<div style="font-size: 14px; color: var(--success);">Jawaban Benar: ${correctAnsText}</div>` : ''}
+            <div class="explanation"><strong>Pembahasan:</strong> ${q.explain}</div>
+        `;
+        reviewContainer.appendChild(div);
+    });
+}
+
+function restartQuiz() {
+    document.getElementById('result-screen').classList.remove('active');
+    document.getElementById('login-screen').classList.add('active');
+}
+</script>
+
+</body>
+</html>
